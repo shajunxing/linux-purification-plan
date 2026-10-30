@@ -5,7 +5,6 @@ call :cc bin2c
 nasm src\boot.s -f bin -o bin\boot.bin
 bin\bin2c bin\boot.bin bin\boot.inc
 call :cc raw
-bin\raw.exe -o bin\output.raw bin\bzImage bin\init
 exit /b 0
 
 :cc

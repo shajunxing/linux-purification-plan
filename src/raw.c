@@ -63,6 +63,10 @@ SECTORS_PER_CLUSTER取最小值1，那么容量大概2MB~32MB；取最大值64�
 #define get_posix_die_macro(_0, _1, name, ...) name
 #define posix_die(...) get_posix_die_macro(_, ##__VA_ARGS__, posix_die_1, posix_die_0)(__VA_ARGS__)
 
+#ifndef countof
+    #define countof(__arg_array) (sizeof(__arg_array) / sizeof((__arg_array)[0]))
+#endif
+
 /*
 https://wiki.osdev.org/FAT
 */
@@ -83,6 +87,11 @@ struct dir_entry {
     uint32_t file_size;
 };
 static_assert(sizeof(struct dir_entry) == 32);
+enum { /* 不能用 static const ，因为无法确定是常量表达式 */
+    BOOT_BIN_LEN = sizeof((uint8_t[]) {
+#include "../bin/boot.inc"
+    })
+};
 struct boot_sector {
     uint8_t jmp_boot[3];
     char oem_name[8];
@@ -107,11 +116,9 @@ struct boot_sector {
     char volume_label[11];
     char fs_type_label[8];
     /* 此处要根据boot.bin的长度小心定义 */
-#define BOOT_BIN_LEN 370
     uint8_t bootstrap[BOOT_BIN_LEN];
     uint32_t current_lba; /* for bootstrap asm code to load vmlinuz */
     char cmd_line[448 - BOOT_BIN_LEN - sizeof(uint32_t)];
-#undef BOOT_BIN_LEN
     uint8_t signature[2];
 };
 static_assert(sizeof(struct boot_sector) == BYTES_PER_SECTOR);
@@ -163,7 +170,8 @@ static void write_bytes(FILE *out, size_t *pss, size_t ns, const void *buf, size
 Disk image format is fat16 \"super floppy\" (no partitions). All files will be sequentially written to root directory, continous sectors. Filenames are strictly limited to \"8.3\" format and will be converted to uppercase. First file will treated as bootable linux kernel.
 */
 int main(int argc, char *argv[]) {
-    char *image_filename = NULL;
+    char *img_filename = NULL;
+    char *cmd_line = NULL;
 #define NAME_LEN (sizeof((struct dir_entry *)0)->name)
 #define EXT_LEN (sizeof((struct dir_entry *)0)->ext)
     struct {
@@ -178,10 +186,13 @@ int main(int argc, char *argv[]) {
         if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) goto help;
         else if (strcmp(argv[i], "-o") == 0) {
             i++;
-            if (i < argc) image_filename = argv[i];
-            else {puts("Missing image filename"); goto help;}
-        }
-        else {
+            if (i >= argc) {puts("Incomplete parameter \"-o\""); goto help;}
+            img_filename = argv[i];
+        } else if (strcmp(argv[i], "-c") == 0) {
+            i++;
+            if (i >= argc) {puts("Incomplete parameter \"-c\""); goto help;}
+            cmd_line = argv[i];
+        } else {
             char *path = argv[i];
             char *nodir = basename(path);
             size_t nodir_len = strlen(nodir);
@@ -209,7 +220,7 @@ int main(int argc, char *argv[]) {
             for (size_t i = 0; i < ext_len; i++) pfile->ext[i] = toupper(ext[i]);
         }
     }
-    if (!image_filename) {puts("Missing image filename"); goto help;}
+    if (!img_filename) {puts("Missing image filename"); goto help;}
     index = 0;
 #define file_table_for_each(__arg_entry) for (typeof(file_table) __arg_entry = file_table; __arg_entry->path; __arg_entry++)
     /* 计算簇大小 */
@@ -267,9 +278,16 @@ int main(int argc, char *argv[]) {
 #include "../bin/boot.inc"
         },
         .current_lba = DATA_REGION_STARTING_SECTOR, /* for bootstrap asm code to load vmlinuz */
-        .cmd_line = "root=/dev/sda rootfstype=msdos init=/init clocksource=tsc tsc=reliable",
         .signature = {0x55, 0xAA},
     };
+    if (cmd_line) {
+        size_t cmd_len = strlen(cmd_line);
+        if (cmd_len > sizeof(boot_sector.cmd_line)) {puts("Kernel parameters too long"); goto help;}
+        memcpy(boot_sector.cmd_line, cmd_line, cmd_len);
+        printf("Kernel parameters: %s\n", cmd_line);
+    } else {
+        puts("No kernel parameters");
+    }
     /*
     | FAT16 表项值         | 含义                     |
     | ----------------- | ---------------------- |
@@ -299,7 +317,7 @@ int main(int argc, char *argv[]) {
         },
     };
     uint16_t next_root = 1;
-    FILE *out = fopen(image_filename, "wb");
+    FILE *out = fopen(img_filename, "wb");
     if (!out) posix_die();
     /*
     先写数据区，确保把镜像末尾扩展到正确位置
@@ -379,6 +397,6 @@ int main(int argc, char *argv[]) {
     free(file_table);
     return EXIT_SUCCESS;
 help:
-    printf("Usage: %s -o <image filename> <filename> [filename] ... [-h] [--help], filenames must strictly follow \"8.3\" format.\n", basename(argv[0]));
+    printf("Usage: %s -o <image filename> -c <kernel parameters> <filename> [filename] ... [-h] [--help]\n", basename(argv[0]));
     return EXIT_FAILURE;
 }
