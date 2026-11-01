@@ -4,11 +4,16 @@ Project location is <https://github.com/shajunxing/linux-purification-plan> , co
 
 ## Preface
 
-Linux has never followed KISS. To ease my OCD, it must be purified. Why they all use absolute path? Why can't I install two shandalone versions /linux1 /linux2 ? In Windows, I can put portable apps everywhere, even C compiler is portable. Why people keep on reinventing wheels to show off their pitiful abilities? Xorg, Wayland, GTK, QT... these split generates multiplicative associations between layers, disaster in software engineering. Some distributions such as Nix tried to solve problem, but sadly they became even more complix. I need real simple, not pretended.
+Linux has never followed KISS. To ease my OCD, it must be purified. Why they all use absolute path? Why can't I install two standalone versions /linux1 /linux2 ? In Windows, I can put portable apps everywhere, even C compiler is portable. Xorg, Wayland, GTK, QT... these split generates multiplicative associations between layers, disaster in software engineering. Some distributions such as Nix tried to solve problem, but sadly they became even more complex.
+
+Don't build another layer to hide the complexity. Remove the complexity at its source.
 
 To be honest, I also dislike Windows since XP. I imagine if it can be added from [Validation OS](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/validation-os-overview) by necessary parts: network, security, direct x, get rid of everything corresponding .net dwm, and add classic shell like Win95, that's enough. But I also realized putting too much effort in is meaningless.
 
-Under code-level, I've been researching for long. Best way is to start from elf execution mechanism: 1. Add "ld=" kernel parameter, all loading elf works will be left to ld, bypass PT_INTERP. 2. Modify musl ld, to support both static and dynamic linked elf. 3. .so searching rule will be limited to application location and PATH, remove everything else. I like MS-DOS's simple, intuitive and flexible, pure autoexec.bat, pure PATH environment variable, whole levels are straight forward, no twists or turns. I want Linux also like this, get rid of fucking systemd, sysv, openrc ... , make init as simple as autoexec.bat, everyone can edit it. I also want simple GUI, since kernel already provided drm/kms, /dev/input and alsa, get fuck off everything else, maybe tinywl is enough, just like Windows 3.x, plus some essential utilities, such as text editor, terminal emulator, calculator, web browser, multimedia player, that's enough, fuck those flashy useless things.
+In my mind, a Linux system that truly belongs to me should work like this:
+
+1. Boot from a Live CD, use simple tools to partition and format the disk if necessary, extract the core system into a single directory, and set up the bootloader. That's it. No installation required.
+2. User software comes as ZIP archives, too. **Just extract and run**. At most, you might need to add its directory to PATH. In most cases, you won't even need to do that.
 
 ## Direct Boot tools for VirtualBox
 
@@ -36,7 +41,7 @@ int main() {
 
 With all materials ready, run `raw -o output.raw bzImage init` to generate image file, then run `VBoxManage convertfromraw output.raw fat16.vdi --format VDI` to convert, add it to 64-bit Linux VM, choose SATA/AHCI controller, boot, success. Steps above can be automated by `start.js` (based on <https://github.com/shajunxing/sjx-script>).
 
-![](images/0.0.png)
+![](images/1.0.png)
 
 ## Make Linux portable
 
@@ -168,4 +173,4 @@ Copy needed files, including kernel, `$HOME/musl/lib/libc.so` and init, and add 
 
 Now boot vm. Bingo!
 
-![](images/1.0.png)
+![](images/2.0.png)
