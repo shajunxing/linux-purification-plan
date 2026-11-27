@@ -174,3 +174,31 @@ Copy needed files, including kernel, `$HOME/musl/lib/libc.so` and init, and add 
 Now boot vm. Bingo!
 
 ![](images/2.0.png)
+
+# More Modification
+
+- Enable IPv4 network, support vmware's default "intel pro 1000" card
+- Compile ip command <https://www.kernel.org/pub/linux/utils/net/iproute2/>
+- Compile ping command <https://github.com/iputils/iputils/releases/tag/s20180629>
+- Modify kernel shebang searching rule: if intepretor is relative path, then relative to script path instead of current dir
+- Modify musl's resolvconf file location, now it will read from environment variable "RESOLV_CONF"
+- Improve my own shell program, now it can act as both init and shell, when it is init, it can read my own script formatted inittab, run it, and go (fallback) into shell_main()
+- Simplified and improved dte editor 1.11.1 <https://github.com/craigbarnes/dte/releases>, make it more match traditional Windows/DOS habits
+
+Here are screenshots of current achievements:
+
+![](images/3.0.png)
+
+![](images/3.1.png)
+
+![](images/3.2.png)
+
+![](images/3.3.png)
+
+![](images/3.4.png)
+
+![](images/3.5.png)
+
+Detailed modification see <https://github.com/shajunxing/linux-purification-plan/blob/main/DEVLOG.md>
+
+Playable virtualbox vm download 
