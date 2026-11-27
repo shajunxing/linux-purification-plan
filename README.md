@@ -185,6 +185,10 @@ Now boot vm. Bingo!
 - Improve my own shell program, now it can act as both init and shell, when it is init, it can read my own script formatted inittab, run it, and go (fallback) into shell_main()
 - Simplified and improved dte editor 1.11.1 <https://github.com/craigbarnes/dte/releases>, make it more match traditional Windows/DOS habits
 
+Detailed modification see <https://github.com/shajunxing/linux-purification-plan/blob/main/DEVLOG.md>
+
+Playable virtualbox vm download <https://github.com/shajunxing/linux-purification-plan/blob/main/fat16.7z>
+
 Here are screenshots of current achievements:
 
 ![](images/3.0.png)
@@ -198,7 +202,3 @@ Here are screenshots of current achievements:
 ![](images/3.4.png)
 
 ![](images/3.5.png)
-
-Detailed modification see <https://github.com/shajunxing/linux-purification-plan/blob/main/DEVLOG.md>
-
-Playable virtualbox vm download 
