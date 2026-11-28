@@ -199,6 +199,3 @@ Here are screenshots of current achievements:
 
 ![](images/3.3.png)
 
-![](images/3.4.png)
-
-![](images/3.5.png)
